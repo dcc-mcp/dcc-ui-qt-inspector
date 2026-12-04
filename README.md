@@ -1,18 +1,20 @@
 # DCC-MCP Qt UI Inspector
 
+Read-only Qt widget inspection for DCC-MCP UI Control and dcc-cua workflows.
+The package exposes the `qt-ui-inspector` skill as a marketplace install for
+PySide, PyQt, and qtpy hosts.
+
 <p align="center">
   <img src="docs/assets/dcc-ui-qt-inspector.svg" alt="DCC-MCP · QT-UI-INSPECTOR" width="600">
 </p>
 
-## Agent workflow
+## Install
 
-AI agents should use installed package skills through the shared gateway. IDE
-users may continue to use the MCP endpoint.
-
-### Install or update the CLI
-
-`dcc-mcp-cli` is the preferred control path for every shell-capable agent. If
-it is missing, ask the user before installing the latest official release:
+Install the official `dccmcp` CLI from the
+[DCC-MCP CLI repository](https://github.com/dcc-mcp/dcc-mcp-cli). On a shell-capable
+agent, install the `dcc-mcp` skill so the agent uses the same CLI. Enable the
+DCC-MCP adapter in the target DCC host; direct MCP hosts may connect to the
+registered instance instead.
 
 ```bash
 # Linux/macOS
@@ -22,46 +24,44 @@ curl -fsSL https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-core/main/scripts/i
 powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-core/main/scripts/install-cli.ps1 | iex"
 ```
 
-Keep an official build current through the release manifest:
+`dcc-mcp-cli` remains a compatibility alias for `dccmcp`.
 
 ```bash
-dcc-mcp-cli update check
-dcc-mcp-cli update apply
+dccmcp update check
+dccmcp update apply
 ```
 
-`update apply` downloads and stages the latest CLI for the next launch. It
-does not update a running `dcc-mcp-server`; update that server in its own
-environment.
+To install this package:
 
 ```bash
-dcc-mcp-cli dcc-types
-dcc-mcp-cli list
-dcc-mcp-cli search --query "<task>" --dcc-type <host>
-dcc-mcp-cli describe <tool-slug>
-dcc-mcp-cli call <tool-slug> --json '{"key":"value"}'
+dccmcp marketplace add dcc-mcp/dcc-ui-qt-inspector
+dccmcp marketplace install dcc-ui-qt-inspector
 ```
 
-If the package skill is not active, call
-`dcc-mcp-cli load-skill <skill-name> --dcc-type <host>`. After the task,
-query `dcc-mcp-cli stats --range 24h --session-id <task-id>` and pass only
-bounded evidence to the `review_skill_improvement` prompt from
-`dcc-mcp-skills-creator`.
+## Agent workflow
 
+Shell-capable agents use `dccmcp` for discovery and calls:
+
+```bash
+dccmcp dcc-types
+dccmcp list
+dccmcp search --query "<task>" --dcc-type <host>
+dccmcp describe <tool-slug>
+dccmcp call <tool-slug> --json '{"key":"value"}'
+```
+
+`update apply` stages the latest CLI for the next launch; update a running
+`dcc-mcp-server` in its own environment.
+
+```bash
+dccmcp load-skill <skill-name> --dcc-type <host>
+dccmcp stats --range 24h --session-id <task-id>
+```
+
+After a task, pass only bounded evidence to the `review_skill_improvement`
+prompt from `dcc-mcp-skills-creator`.
 
 ![Workflow showcase](docs/images/dcc-ui-qt-inspector-showcase.webp)
-
-Reusable Qt UI inspection for DCC-MCP.
-
-This package exposes the core `qt-ui-inspector` skill as an installable
-marketplace repo. It is read-only: list Qt windows, find widgets, describe
-widgets, snapshot widget trees, and wait for widgets in PySide/PyQt hosts.
-
-## Install
-
-```bash
-dcc-mcp-cli marketplace add dcc-mcp/dcc-ui-qt-inspector
-dcc-mcp-cli marketplace install dcc-ui-qt-inspector
-```
 
 ## Tools
 
@@ -73,3 +73,10 @@ dcc-mcp-cli marketplace install dcc-ui-qt-inspector
 
 Use `dcc-ui-qt-actions` for clicks, text entry, screenshots, and other UI
 mutations.
+
+## Compatibility
+
+The skill requires `dcc-mcp-core 0.20+` and a host-provided Qt binding
+(qtpy, PySide6, PySide2, PyQt6, or PyQt5). This is a pure skill package and
+does not declare a Python dependency list. Do not remove Python 3.7
+compatibility from the host environment when using this package.
